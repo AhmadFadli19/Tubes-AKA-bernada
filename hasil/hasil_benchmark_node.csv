@@ -1,0 +1,26 @@
+﻿Ukuran Input (N),Skenario,Iteratif (ms),Rekursif (ms),Status Validasi,Keterangan / Selisih,Jumlah Perbandingan,Kedalaman Rekursi Maks,Ukuran Stack Eksplisit Maks,Batch k (Iter/Rek),Rasio comparisons/(n*log2(n)),Rasio comparisons/(n^2)
+10,Acak (Average Case),0.0016,0.0004,Valid,"Rekursif lebih cepat 0,0012 ms (73,8%)",23,5,2,43/175,0.6924,0.2300
+100,Acak (Average Case),0.0018,0.0019,Valid,"Iteratif lebih cepat 0,0001 ms (5,7%)",586,11,7,500/500,0.8820,0.0586
+500,Acak (Average Case),0.0108,0.0131,Valid,"Iteratif lebih cepat 0,0023 ms (17,4%)",4277,15,8,367/370,0.9541,0.0171
+1000,Acak (Average Case),0.0379,0.0515,Valid,"Iteratif lebih cepat 0,0136 ms (26,4%)",11048,19,11,165/122,1.1086,0.0110
+2500,Acak (Average Case),0.1521,0.1642,Valid,"Iteratif lebih cepat 0,0120 ms (7,3%)",29910,25,12,47/64,1.0599,0.0048
+5000,Acak (Average Case),0.3359,0.3607,Valid,"Iteratif lebih cepat 0,0248 ms (6,9%)",64101,24,16,25/28,1.0433,0.0026
+10000,Acak (Average Case),0.7510,0.8219,Valid,"Iteratif lebih cepat 0,0709 ms (8,6%)",148623,32,18,11/12,1.1185,0.0015
+10,Hampir Terurut (5% ditukar),0.0022,0.0008,Valid,"Rekursif lebih cepat 0,0014 ms (64,0%)",44,8,1,62/432,1.3245,0.4400
+100,Hampir Terurut (5% ditukar),0.0083,0.0077,Valid,"Rekursif lebih cepat 0,0006 ms (7,0%)",2751,65,3,500/500,4.1407,0.2751
+500,Hampir Terurut (5% ditukar),0.0412,0.0463,Valid,"Iteratif lebih cepat 0,0051 ms (11,0%)",18094,95,43,189/170,4.0362,0.0724
+1000,Hampir Terurut (5% ditukar),0.1689,0.1793,Valid,"Iteratif lebih cepat 0,0105 ms (5,8%)",73805,241,58,43/42,7.4058,0.0738
+2500,Hampir Terurut (5% ditukar),0.4333,0.4568,Valid,"Iteratif lebih cepat 0,0235 ms (5,1%)",200569,198,34,15/18,7.1075,0.0321
+5000,Hampir Terurut (5% ditukar),0.5827,0.6191,Valid,"Iteratif lebih cepat 0,0364 ms (5,9%)",293476,137,71,18/14,4.7767,0.0117
+10000,Hampir Terurut (5% ditukar),2.3997,2.4566,Valid,"Iteratif lebih cepat 0,0570 ms (2,3%)",1074480,220,72,5/5,8.0863,0.0107
+10,Sudah Terurut (Worst Case),0.0002,0.0002,Valid,"Selisih < 0,0001 ms",45,9,1,500/500,1.3546,0.4500
+100,Sudah Terurut (Worst Case),0.0115,0.0114,Valid,"Rekursif lebih cepat 0,0002 ms (1,6%)",4950,99,1,500/500,7.4505,0.4950
+500,Sudah Terurut (Worst Case),0.2872,0.3218,Valid,"Iteratif lebih cepat 0,0346 ms (10,7%)",124750,499,1,37/35,27.8280,0.4990
+1000,Sudah Terurut (Worst Case),1.1033,1.1243,Valid,"Iteratif lebih cepat 0,0209 ms (1,9%)",499500,999,1,10/9,50.1215,0.4995
+2000,Sudah Terurut (Worst Case),4.7134,4.2625,Valid,"Rekursif lebih cepat 0,4510 ms (9,6%)",1999000,1999,1,3/3,91.1472,0.4998
+3500,Sudah Terurut (Worst Case),15.0602,13.1384,Valid,"Rekursif lebih cepat 1,9218 ms (12,8%)",6123250,3499,1,1/1,148.6010,0.4999
+5000,Sudah Terurut (Worst Case),29.0534,28.5534,Valid,"Rekursif lebih cepat 0,5000 ms (1,7%)",12497500,4999,1,1/1,203.4146,0.4999
+10000,Sudah Terurut (Worst Case),114.9996,Stack Overflow,Iteratif valid; rekursif stack overflow,"Rekursif stack overflow, iteratif selesai",49995000,Stack Overflow,1,1/-,376.2499,0.5000
+15000,Sudah Terurut (Worst Case),251.0402,Stack Overflow,Iteratif valid; rekursif stack overflow,"Rekursif stack overflow, iteratif selesai",112492500,Stack Overflow,1,1/-,540.5951,0.5000
+20000,Sudah Terurut (Worst Case),449.6451,Stack Overflow,Iteratif valid; rekursif stack overflow,"Rekursif stack overflow, iteratif selesai",199990000,Stack Overflow,1,1/-,699.8671,0.5000
+30000,Sudah Terurut (Worst Case),931.7441,Stack Overflow,Iteratif valid; rekursif stack overflow,"Rekursif stack overflow, iteratif selesai",449985000,Stack Overflow,1,1/-,1008.5274,0.5000

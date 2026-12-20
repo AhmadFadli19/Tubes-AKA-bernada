@@ -1,0 +1,18 @@
+# Output build paket hosting
+dist/
+
+# Dependensi & log
+node_modules/
+*.log
+*.tmp
+
+# File sistem operasi & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Opsional: hapus tanda '#' di baris bawah jika ingin push ke GitHub tanpa CSV 26 MB
+# (aplikasi web tetap berjalan normal menggunakan data/uber-sample.js 50.000 baris & fitur Unggah CSV)
+# uber-raw-data-apr14.csv

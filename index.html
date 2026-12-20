@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Perbandingan efisiensi Quick Sort Iteratif (Stack Eksplisit) dan Rekursif pada data jarak titik penjemputan Uber New York City terhadap Times Square menggunakan rumus Haversine.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Quick Sort Iteratif vs Rekursif — Uber Pickups NYC (AKA IF-49-09)</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/vendor/chart.umd.min.js"></script>
+  <script defer src="data/uber-sample.js"></script>
+  <script defer src="js/algorithms.js"></script>
+  <script defer src="js/dataset.js"></script>
+  <script defer src="js/benchmark.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <noscript>
+    <div class="noscript-banner">
+      Aplikasi ini memerlukan JavaScript untuk menjalankan algoritma sorting, memproses CSV, dan menampilkan grafik.
+    </div>
+  </noscript>
+
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidenav" id="sidenav" aria-label="Navigasi utama">
+      <div class="sidenav-top">
+        <a href="#ringkasan" class="wordmark">AKA · Quick Sort</a>
+      </div>
+
+      <nav class="sidenav-nav" aria-label="Menu halaman">
+        <a href="#ringkasan" class="sidenav-link active" data-nav="ringkasan">Ringkasan</a>
+        <a href="#dataset" class="sidenav-link" data-nav="dataset">Dataset</a>
+        <a href="#eksperimen" class="sidenav-link" data-nav="eksperimen">Eksperimen</a>
+        <a href="#teori" class="sidenav-link" data-nav="teori">Teori</a>
+      </nav>
+
+      <div class="sidenav-divider"></div>
+
+      <div class="sidenav-section">
+        <a href="https://www.kaggle.com/datasets/fivethirtyeight/uber-pickups-in-new-york-city" target="_blank" rel="noopener noreferrer" class="sidenav-ext">
+          Dataset di Kaggle
+        </a>
+      </div>
+
+      <div class="sidenav-footer">
+        <div class="sidenav-group-title">Kelompok IF-49-09</div>
+        <ul class="sidenav-members">
+          <li>Muhammad Wildan Al Fattah</li>
+          <li>Muhammad Raudhan Alfarizi</li>
+          <li>Ahmad Fadli</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="hamburger-btn" id="btn-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidenav">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+          <div class="breadcrumb">Tugas Besar AKA / IF-49-09 / Quick Sort</div>
+        </div>
+        <div class="topbar-right">
+          <a href="#eksperimen" class="pill-btn pill-btn-dark" id="btn-goto-benchmark">Jalankan Benchmark</a>
+        </div>
+      </header>
+
+      <main class="main-inner">
+        <!-- HEADER HALAMAN -->
+        <section class="page-header">
+          <div class="page-header-text">
+            <div class="meta-line">Analisis Kompleksitas Algoritma · Semester Ganjil 2026/2027 · Dosen YRM</div>
+            <h1>Quick Sort Iteratif vs Rekursif</h1>
+            <p class="page-subtitle">
+              Pengurutan jarak titik penjemputan Uber di New York City terhadap Times Square menggunakan rumus Haversine.
+            </p>
+          </div>
+          <div class="cover-wrap" aria-hidden="true">
+            <canvas id="cover-canvas" width="220" height="124"></canvas>
+          </div>
+        </section>
+
+        <!-- TAB BAR -->
+        <nav class="tab-bar" role="tablist" aria-label="Bagian aplikasi">
+          <a href="#ringkasan" class="tab-item active" role="tab" aria-selected="true" data-tab-target="ringkasan">Ringkasan</a>
+          <a href="#dataset" class="tab-item" role="tab" aria-selected="false" data-tab-target="dataset">Dataset</a>
+          <a href="#eksperimen" class="tab-item" role="tab" aria-selected="false" data-tab-target="eksperimen">Eksperimen</a>
+          <a href="#teori" class="tab-item" role="tab" aria-selected="false" data-tab-target="teori">Teori</a>
+        </nav>
+
+        <!-- PANEL 1: RINGKASAN -->
+        <section class="tab-panel active" id="panel-ringkasan" role="tabpanel">
+          <div class="two-col">
+            <div class="col-main prose-block">
+              <h2>Tentang Proyek</h2>
+              <p>
+                Aplikasi ini membandingkan kinerja empiris algoritma Quick Sort versi iteratif (menggunakan stack eksplisit)
+                dan versi rekursif pada studi kasus transportasi dan jaringan jalan. Data pengujian berasal dari catatan
+                penjemputan Uber TLC FOIL periode April 2014 di New York City (<code>uber-raw-data-apr14.csv</code>,
+                564.516 baris) dengan kolom <code>Date/Time</code>, <code>Lat</code>, <code>Lon</code>, dan <code>Base</code>.
+              </p>
+              <p>
+                Setiap koordinat penjemputan dikonversi menjadi nilai jarak permukaan bumi terhadap titik referensi
+                Times Square (<code>40.7580, -73.9855</code>) menggunakan rumus Haversine dengan jari-jari bumi
+                <code>6.371 km</code>, lalu diurutkan secara menaik.
+              </p>
+
+              <h3>Algoritma</h3>
+              <p>
+                Kedua implementasi memakai fungsi <code>partition(arr, low, high)</code> yang identik dengan skema Lomuto
+                dan pivot pada elemen terakhir (<code>arr[high]</code>). Pemilihan skema yang sama menjaga agar jumlah
+                operasi partisi dan perbandingan identik antara kedua versi.
+              </p>
+              <p>
+                Versi rekursif memanggil dirinya sendiri pada sub-array kiri dan kanan melalui call stack sistem, sedangkan
+                versi iteratif menggantinya dengan stack eksplisit di memori heap. Dalam pengolahan data lokasi atau log
+                perjalanan yang sering kali sudah terurut atau hampir terurut, kedalaman rekursi dapat mencapai
+                <code>n - 1</code> dan memicu <em>stack overflow</em> pada versi rekursif.
+              </p>
+
+              <h3>Skenario Uji</h3>
+              <ul class="clean-list">
+                <li><strong>Acak (Average Case):</strong> data sampel diacak dengan Fisher-Yates untuk menguji perilaku rata-rata <code>O(n log n)</code>.</li>
+                <li><strong>Hampir Terurut:</strong> data diurutkan menaik terlebih dahulu, lalu sekitar 5% elemen ditukar posisinya secara acak.</li>
+                <li><strong>Sudah Terurut (Worst Case):</strong> data sudah terurut menaik untuk memicu kompleksitas kuadratik <code>O(n²)</code> dan menguji batas call stack.</li>
+              </ul>
+
+              <h3>Cara Menggunakan</h3>
+              <ol class="clean-list">
+                <li>Buka tab <strong>Dataset</strong> untuk meninjau distribusi kolom atau mengunggah file CSV lain.</li>
+                <li>Buka tab <strong>Eksperimen</strong>, pilih algoritma, skenario, serta ukuran masukan <code>N</code> tunggal atau Multi-N.</li>
+                <li>Amati hasil waktu eksekusi pada tabel dan grafik, lalu ekspor ke CSV atau gambar PNG untuk laporan.</li>
+              </ol>
+
+              <h3>Fitur Aplikasi</h3>
+              <ul class="clean-list">
+                <li>Antarmuka utama berisi identitas tugas besar, deskripsi studi kasus, dan navigasi panel yang terstruktur.</li>
+                <li>Pilihan algoritma untuk menjalankan Quick Sort iteratif, rekursif, atau keduanya secara bersamaan.</li>
+                <li>Pengaturan ukuran masukan <code>N</code> secara manual maupun benchmark otomatis lintas ukuran <code>N</code>.</li>
+                <li>Tabel perbandingan running time dilengkapi status validasi, selisih waktu, jumlah perbandingan, dan metrik stack.</li>
+                <li>Visualisasi grafik garis running time berbasis Chart.js dengan filter skenario, skala logaritmik, dan unduh PNG.</li>
+              </ul>
+            </div>
+
+            <aside class="col-side">
+              <div class="meta-block">
+                <div class="meta-label">Anggota Kelompok</div>
+                <div class="meta-value mono-list">
+                  <div>103012500157 · Muhammad Wildan Al Fattah</div>
+                  <div>103012500003 · Muhammad Raudhan Alfarizi</div>
+                  <div>103012500042 · Ahmad Fadli</div>
+                </div>
+              </div>
+              <div class="meta-block">
+                <div class="meta-label">Kelas &amp; Dosen</div>
+                <div class="meta-value">IF-49-09 · YRM</div>
+              </div>
+              <div class="meta-block">
+                <div class="meta-label">Topik</div>
+                <div class="meta-value">#150 Transportasi &amp; Jaringan Jalan</div>
+              </div>
+              <div class="meta-block">
+                <div class="meta-label">Kompleksitas Teoritis</div>
+                <div class="meta-value">Rata-rata O(n log n), Terburuk O(n²)</div>
+              </div>
+              <div class="meta-block">
+                <div class="meta-label">Sumber Data</div>
+                <div class="meta-value">
+                  <a href="https://www.kaggle.com/datasets/fivethirtyeight/uber-pickups-in-new-york-city" target="_blank" rel="noopener noreferrer" class="text-link">
+                    Kaggle Uber Pickups in NYC
+                  </a>
+                </div>
+              </div>
+              <div class="meta-block">
+                <div class="meta-label">Lisensi Data</div>
+                <div class="meta-value">CC0: Public Domain</div>
+              </div>
+              <div class="meta-block">
+                <div class="meta-label">Tag</div>
+                <div class="chip-list">
+                  <span class="chip">Sorting</span>
+                  <span class="chip">Quick Sort</span>
+                  <span class="chip">Transportasi</span>
+                  <span class="chip">NYC</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PANEL 2: DATASET -->
+        <section class="tab-panel" id="panel-dataset" role="tabpanel" hidden>
+          <div class="two-col">
+            <div class="col-main">
+              <div class="file-bar">
+                <div class="file-bar-title" id="dataset-file-title">Memuat dataset...</div>
+                <div class="file-bar-meta" id="dataset-file-meta">-</div>
+              </div>
+
+              <div class="upload-dropzone" id="dropzone">
+                <input type="file" id="csv-file-input" accept=".csv,.txt,text/csv,text/plain" class="sr-only">
+                <div class="dropzone-text">
+                  Seret file CSV ke sini atau <label for="csv-file-input" class="text-link pointer">pilih file</label>
+                </div>
+              </div>
+
+              <div id="dataset-alert" class="alert hidden" role="status"></div>
+
+              <h3 class="section-subtitle">Ringkasan Kolom</h3>
+              <div class="col-summary-grid" id="col-summary-grid">
+                <div class="col-card">
+                  <div class="col-card-head" id="col-head-dt">Date/Time</div>
+                  <div class="col-card-chart"><canvas id="hist-dt" height="56"></canvas></div>
+                  <div class="col-card-foot" id="foot-dt">-</div>
+                </div>
+                <div class="col-card">
+                  <div class="col-card-head" id="col-head-lat">Lat</div>
+                  <div class="col-card-chart"><canvas id="hist-lat" height="56"></canvas></div>
+                  <div class="col-card-foot" id="foot-lat">-</div>
+                </div>
+                <div class="col-card">
+                  <div class="col-card-head" id="col-head-lon">Lon</div>
+                  <div class="col-card-chart"><canvas id="hist-lon" height="56"></canvas></div>
+                  <div class="col-card-foot" id="foot-lon">-</div>
+                </div>
+                <div class="col-card">
+                  <div class="col-card-head" id="col-head-base">Base</div>
+                  <div class="col-card-list" id="list-base">-</div>
+                </div>
+                <div class="col-card">
+                  <div class="col-card-head" id="col-head-val">Jarak (km)</div>
+                  <div class="col-card-chart"><canvas id="hist-dist" height="56"></canvas></div>
+                  <div class="col-card-foot" id="foot-dist">-</div>
+                </div>
+              </div>
+
+              <h3 class="section-subtitle">Pratinjau Data (20 Baris Pertama)</h3>
+              <div class="table-wrap">
+                <table class="data-table mono-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th id="th-dt">Date/Time</th>
+                      <th class="text-right" id="th-lat">Lat</th>
+                      <th class="text-right" id="th-lon">Lon</th>
+                      <th id="th-base">Base</th>
+                      <th class="text-right" id="th-val">Jarak ke Times Square (km)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="preview-tbody">
+                    <tr><td colspan="6" class="text-center muted">Memuat pratinjau...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <aside class="col-side">
+              <div class="meta-block">
+                <div class="meta-label">Sumber Data</div>
+                <div class="source-list" id="source-list">
+                  <button type="button" class="source-item active" data-source="sample">
+                    <span>Sampel Kaggle (50.000 baris)</span>
+                  </button>
+                  <button type="button" class="source-item" data-source="full" id="btn-source-full">
+                    <span>CSV lengkap di server</span>
+                    <small class="source-note hidden" id="full-csv-note">tidak tersedia di server</small>
+                  </button>
+                  <button type="button" class="source-item" data-source="upload">
+                    <span>Unggah CSV...</span>
+                  </button>
+                  <button type="button" class="source-item" data-source="sim">
+                    <span>Data simulasi (20.000 titik)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="meta-block">
+                <div class="meta-label">Ringkasan</div>
+                <dl class="summary-dl">
+                  <div class="summary-row">
+                    <dt>Baris valid</dt>
+                    <dd id="stat-valid">-</dd>
+                  </div>
+                  <div class="summary-row">
+                    <dt>Baris dibuang</dt>
+                    <dd id="stat-invalid">-</dd>
+                  </div>
+                  <div class="summary-row">
+                    <dt id="lbl-stat-min">Jarak minimum</dt>
+                    <dd id="stat-min">-</dd>
+                  </div>
+                  <div class="summary-row">
+                    <dt id="lbl-stat-max">Jarak maksimum</dt>
+                    <dd id="stat-max">-</dd>
+                  </div>
+                  <div class="summary-row">
+                    <dt id="lbl-stat-mean">Rata-rata jarak</dt>
+                    <dd id="stat-mean">-</dd>
+                  </div>
+                  <div class="summary-row">
+                    <dt id="lbl-stat-median">Median jarak</dt>
+                    <dd id="stat-median">-</dd>
+                  </div>
+                  <div class="summary-row">
+                    <dt id="lbl-ref-point">Titik acuan</dt>
+                    <dd id="val-ref-point">40.7580, -73.9855</dd>
+                  </div>
+                </dl>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PANEL 3: EKSPERIMEN -->
+        <section class="tab-panel" id="panel-eksperimen" role="tabpanel" hidden>
+          <div class="panel-box">
+            <h2 class="box-title">Pengaturan Eksperimen</h2>
+
+            <div class="exp-grid">
+              <div class="field-block">
+                <span class="field-label">Algoritma</span>
+                <div class="segmented" role="radiogroup" aria-label="Pilihan algoritma">
+                  <label class="seg-option">
+                    <input type="radio" name="algorithm" value="keduanya" checked>
+                    <span>Keduanya</span>
+                  </label>
+                  <label class="seg-option">
+                    <input type="radio" name="algorithm" value="iteratif">
+                    <span>Iteratif</span>
+                  </label>
+                  <label class="seg-option">
+                    <input type="radio" name="algorithm" value="rekursif">
+                    <span>Rekursif</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="select-scenario">Skenario</label>
+                <select id="select-scenario" class="form-input">
+                  <option value="acak">Acak (Average Case)</option>
+                  <option value="hampir">Hampir terurut (5% ditukar)</option>
+                  <option value="terurut">Sudah terurut (Worst Case)</option>
+                  <option value="semua">Semua skenario</option>
+                </select>
+              </div>
+
+              <div class="field-row-3">
+                <div class="field-block">
+                  <label class="field-label" for="input-n">Ukuran N</label>
+                  <input type="number" id="input-n" class="form-input" min="1" value="1000" step="1">
+                </div>
+                <div class="field-block">
+                  <label class="field-label" for="input-runs">Runs</label>
+                  <input type="number" id="input-runs" class="form-input" min="1" max="20" value="3" step="1">
+                </div>
+                <div class="field-block">
+                  <label class="field-label" for="input-seed">Seed</label>
+                  <input type="number" id="input-seed" class="form-input" min="1" value="42" step="1">
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-block">
+                  <label class="field-label" for="input-n-list-normal">Daftar N (Acak &amp; Hampir Terurut)</label>
+                  <input type="text" id="input-n-list-normal" class="form-input" value="10, 100, 500, 1000, 2500, 5000, 10000">
+                </div>
+                <div class="field-block">
+                  <label class="field-label" for="input-n-list-sorted">Daftar N (Sudah Terurut)</label>
+                  <input type="text" id="input-n-list-sorted" class="form-input" value="10, 100, 500, 1000, 2000, 3500, 5000">
+                </div>
+              </div>
+
+              <div class="field-block field-span-full">
+                <label class="check-label">
+                  <input type="checkbox" id="chk-stress-test">
+                  <span>Sertakan stress test stack pada Benchmark Multi-N (N = 10.000, 15.000, 20.000, 30.000, skenario terurut)</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="control-alert" class="alert hidden" role="status"></div>
+
+            <div class="exp-actions">
+              <button type="button" id="btn-run-single" class="pill-btn pill-btn-dark">Uji Tunggal</button>
+              <button type="button" id="btn-run-multi" class="pill-btn pill-btn-outline">Benchmark Multi-N</button>
+              <button type="button" id="btn-clear-results" class="text-btn">Hapus Hasil</button>
+            </div>
+
+            <div class="progress-wrap hidden" id="progress-wrapper">
+              <div class="progress-meta">
+                <span id="progress-text">Menyiapkan pengujian...</span>
+                <span id="progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABEL HASIL -->
+          <div class="panel-box">
+            <div class="box-head">
+              <h2>Tabel Hasil</h2>
+              <div class="box-actions">
+                <button type="button" id="btn-export-csv" class="pill-btn pill-btn-outline" disabled>Export CSV</button>
+                <button type="button" id="btn-copy-table" class="pill-btn pill-btn-outline" disabled>Salin Tabel</button>
+              </div>
+            </div>
+
+            <div id="table-alert" class="alert hidden" role="status"></div>
+
+            <div class="table-wrap">
+              <table class="data-table mono-table" id="results-table">
+                <thead>
+                  <tr>
+                    <th class="text-right">Ukuran Input (N)</th>
+                    <th>Skenario</th>
+                    <th class="text-right">Iteratif (ms)</th>
+                    <th class="text-right">Rekursif (ms)</th>
+                    <th>Status Validasi</th>
+                    <th>Keterangan / Selisih</th>
+                    <th class="text-right">Perbandingan</th>
+                    <th class="text-right">Kedalaman Rekursi Maks</th>
+                    <th class="text-right">Stack Eksplisit Maks</th>
+                  </tr>
+                </thead>
+                <tbody id="results-tbody">
+                  <tr>
+                    <td colspan="9" class="text-center muted">Belum ada hasil pengujian. Jalankan Uji Tunggal atau Benchmark Multi-N untuk memulai.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="table-note">
+              Catatan: untuk N kecil, waktu diukur dengan mengurutkan k salinan identik dalam satu batch lalu dibagi k
+              karena keterbatasan resolusi timer browser; nilai di bawah ~0,01 ms tetap dipengaruhi noise penjadwalan.
+            </p>
+          </div>
+
+          <!-- GRAFIK -->
+          <div class="panel-box">
+            <div class="box-head">
+              <h2>Grafik Running Time</h2>
+              <div class="box-actions">
+                <button type="button" id="btn-download-png" class="pill-btn pill-btn-dark" disabled>Unduh PNG</button>
+              </div>
+            </div>
+
+            <div class="chart-controls">
+              <div class="segmented" id="chart-tabs" role="tablist" aria-label="Filter skenario grafik">
+                <button type="button" class="seg-btn active" data-tab="acak" role="tab" aria-selected="true">Acak</button>
+                <button type="button" class="seg-btn" data-tab="hampir" role="tab" aria-selected="false">Hampir terurut</button>
+                <button type="button" class="seg-btn" data-tab="terurut" role="tab" aria-selected="false">Terurut</button>
+                <button type="button" class="seg-btn" data-tab="semua" role="tab" aria-selected="false">Semua</button>
+              </div>
+
+              <label class="check-label">
+                <input type="checkbox" id="chk-log-scale">
+                <span>Skala log sumbu Y</span>
+              </label>
+            </div>
+
+            <div class="chart-container" id="chart-container">
+              <canvas id="runtime-chart"></canvas>
+              <div class="chart-fallback hidden" id="chart-fallback">
+                Grafik tidak dapat dimuat: Chart.js tidak ditemukan.
+              </div>
+            </div>
+          </div>
+
+          <!-- METODOLOGI -->
+          <details class="methodology-details">
+            <summary>Metodologi pengukuran</summary>
+            <ul class="clean-list">
+              <li>Salinan array identik (<em>deep copy</em>) dibuat sebelum blok pengukuran waktu dimulai.</li>
+              <li>Satu kali <em>warm-up</em> dijalankan untuk menstabilkan JIT dan memperkirakan jumlah pengulangan batch <code>k</code> (target total batch sekitar 10 ms, maksimum 500 repetisi).</li>
+              <li>Pada setiap pengulangan (<em>runs</em>), urutan eksekusi iteratif dan rekursif diselang-seling untuk mengurangi bias cache, lalu hasilnya dirata-ratakan.</li>
+              <li>Setiap keluaran diverifikasi dengan <code>isSorted()</code> serta dibandingkan elemen per elemen terhadap hasil pengurutan bawaan.</li>
+              <li>Eksekusi rekursif dibungkus blok <code>try/catch</code> untuk menangkap <code>RangeError</code> (<em>stack overflow</em>) secara aman; titik yang gagal tidak digambar di grafik.</li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- PANEL 4: TEORI -->
+        <section class="tab-panel" id="panel-teori" role="tabpanel" hidden>
+          <div class="prose-block">
+            <h2>Kompleksitas Waktu &amp; Ruang</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kondisi</th>
+                    <th>Kompleksitas Waktu</th>
+                    <th>Ruang Rekursif (Call Stack)</th>
+                    <th>Ruang Iteratif (Stack Heap)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Best Case</td>
+                    <td><code>Θ(n log n)</code></td>
+                    <td><code>O(log n)</code></td>
+                    <td><code>O(log n)</code></td>
+                  </tr>
+                  <tr>
+                    <td>Average Case (Acak)</td>
+                    <td><code>Θ(n log n)</code></td>
+                    <td><code>O(log n)</code></td>
+                    <td><code>O(log n)</code></td>
+                  </tr>
+                  <tr>
+                    <td>Worst Case (Sudah Terurut)</td>
+                    <td><code>Θ(n²)</code></td>
+                    <td><code>O(n)</code> (berisiko stack overflow)</td>
+                    <td><code>O(1)–O(n)</code> di heap (1 pasang saat terurut naik)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Penurunan Relasi Rekurensi</h3>
+            <p>
+              Satu pemanggilan <code>partition(arr, low, high)</code> pada sub-array berukuran <code>m</code> melakukan tepat
+              <code>m - 1</code> perbandingan elemen, sehingga biayanya adalah <code>Θ(m)</code>.
+            </p>
+            <div class="formula-block">
+              <div><strong>Kasus Terbaik / Rata-Rata:</strong> <code>T(n) = 2T(n / 2) + Θ(n)</code> → berdasarkan Master Theorem (Kasus 2) diperoleh <code>T(n) = Θ(n log n)</code>.</div>
+              <div><strong>Kasus Terburuk (Data Terurut):</strong> <code>T(n) = T(n - 1) + (n - 1)</code> → penjumlahan teleskopik menghasilkan <code>n(n - 1) / 2 = Θ(n²)</code> perbandingan.</div>
+            </div>
+
+            <h3>Rumus Jarak Haversine</h3>
+            <div class="formula-block">
+              <div><code>d = 2 · R · arcsin(sqrt(sin²(Δφ / 2) + cos(φ₁) · cos(φ₂) · sin²(Δλ / 2)))</code></div>
+              <div class="muted">dengan <code>R = 6.371 km</code> dan titik referensi Times Square NYC <code>(40.7580, -73.9855)</code>.</div>
+            </div>
+
+            <h3>Pseudocode (Lomuto Partition)</h3>
+            <pre class="code-light"><code>function partition(arr, low, high):
+    pivot &lt;- arr[high]
+    i &lt;- low - 1
+    for j &lt;- low to high - 1:
+        if arr[j] &lt;= pivot:
+            i &lt;- i + 1
+            tukar arr[i] dengan arr[j]
+    tukar arr[i + 1] dengan arr[high]
+    return i + 1
+
+function quickSortRecursive(arr, low, high):
+    if low &lt; high:
+        pi &lt;- partition(arr, low, high)
+        quickSortRecursive(arr, low, pi - 1)
+        quickSortRecursive(arr, pi + 1, high)
+
+function quickSortIterative(arr):
+    if panjang(arr) &lt;= 1: return arr
+    stack &lt;- []
+    stack.push(0, panjang(arr) - 1)
+    while stack tidak kosong:
+        high &lt;- stack.pop()
+        low &lt;- stack.pop()
+        pi &lt;- partition(arr, low, high)
+        if pi - 1 &gt; low:
+            stack.push(low, pi - 1)
+        if pi + 1 &lt; high:
+            stack.push(pi + 1, high)
+    return arr</code></pre>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        Tugas Besar Analisis Kompleksitas Algoritma · IF-49-09 · Data: Kaggle Uber Pickups in NYC (CC0)
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
